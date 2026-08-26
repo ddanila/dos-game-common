@@ -15,6 +15,17 @@ Add `include` to the compiler's header search path and compile
 `src/credit_crawl.c` into the game. See `tests/test_credit_crawl.c` for a small
 integration example.
 
+To see the renderer in a small DOS showcase, run:
+
+```sh
+make run-credits-starwars-crawl
+```
+
+This builds a VGA perspective-crawl demo with Open Watcom and launches it in
+DOSBox-X. The first run downloads the pinned Open Watcom toolchain. The crawl
+loops, and any key restores text mode and exits. DOSBox-X must be installed and
+available on `PATH`.
+
 ## License
 
 [MIT](LICENSE)
