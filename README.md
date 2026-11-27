@@ -26,6 +26,9 @@ DOSBox-X. The first run downloads the pinned Open Watcom toolchain. The crawl
 loops, and any key restores text mode and exits. DOSBox-X must be installed and
 available on `PATH`.
 
+The bootstrap shares checksum-verified Watcom downloads under
+`${XDG_CACHE_HOME:-$HOME/.cache}/open-watcom`. Extracted tools stay in this checkout.
+
 ## License
 
 [MIT](LICENSE)
