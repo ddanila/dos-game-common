@@ -87,6 +87,14 @@ static void draw_text(const DgcCreditCrawlConfig *config,
     }
 }
 
+static int valid_config(const DgcCreditCrawlConfig *config)
+{
+    return config != 0 && config->depth_per_pixel > 0 &&
+           config->glyph_height != 0 && config->glyph_width != 0 &&
+           config->glyph_advance >= config->glyph_width &&
+           config->scroll_denominator != 0;
+}
+
 void dgc_credit_crawl_render(const DgcCreditCrawlConfig *config,
                              const DgcCreditCrawlRenderer *renderer,
                              const DgcCreditCrawlLine *lines,
@@ -94,12 +102,8 @@ void dgc_credit_crawl_render(const DgcCreditCrawlConfig *config,
                              unsigned pass, int center_x)
 {
     unsigned line;
-    if (config == 0 || renderer == 0 || renderer->glyph_pixel == 0 ||
-        renderer->fill_rect == 0 || lines == 0 ||
-        config->depth_per_pixel <= 0 || config->glyph_height == 0 ||
-        config->glyph_width == 0 ||
-        config->glyph_advance < config->glyph_width ||
-        config->scroll_denominator == 0) return;
+    if (!valid_config(config) || renderer == 0 || renderer->glyph_pixel == 0 ||
+        renderer->fill_rect == 0 || lines == 0) return;
 
     pass &= 1U;
     for (line = 0; line < line_count; ++line) {
@@ -120,7 +124,7 @@ int dgc_credit_crawl_finished(const DgcCreditCrawlConfig *config,
 {
     long depth;
     long glyph_depth;
-    if (config == 0 || line_count == 0 || config->depth_per_pixel <= 0)
+    if (!valid_config(config) || line_count == 0)
         return 1;
     depth = dgc_credit_crawl_line_depth(config, ticks, line_count - 1);
     glyph_depth = (long)config->glyph_height * config->depth_per_pixel;

@@ -55,6 +55,16 @@ int main(void)
     assert(rectangles == 1);
     assert(last_x == 153 && last_width == 13);
 
+    /* An unusable crawl must not keep the caller in its display loop. */
+    rectangles = 0;
+    config.scroll_denominator = 0;
+    dgc_credit_crawl_render(&config, &renderer, lines, 1, 0UL, 0, 160);
+    assert(rectangles == 0);
+    assert(dgc_credit_crawl_finished(&config, 1, 0UL));
+    config.scroll_denominator = 4;
+    config.glyph_advance = 1;
+    assert(dgc_credit_crawl_finished(&config, 1, 0UL));
+
     puts("credit crawl tests: PASS");
     return 0;
 }
