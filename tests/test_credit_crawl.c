@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 static int rectangles;
+static int last_x, last_width;
 
 static int glyph_pixel(void *context, char character,
                        unsigned row, unsigned column)
@@ -21,6 +22,8 @@ static void fill_rect(void *context, int x, int y, int width, int height,
     assert(width > 0);
     assert(height > 0);
     assert(color == 7);
+    last_x = x;
+    last_width = width;
     ++rectangles;
 }
 
@@ -43,6 +46,14 @@ int main(void)
     assert(rectangles == 1);
     dgc_credit_crawl_render(&config, &renderer, lines, 1, 200UL, 1, 160);
     assert(rectangles == 1);
+
+    /* No spacer column closes the last run in a tightly packed font. */
+    config.glyph_width = config.glyph_advance = 2;
+    lines[0].text = "XX";
+    rectangles = 0;
+    dgc_credit_crawl_render(&config, &renderer, lines, 1, 0UL, 0, 160);
+    assert(rectangles == 1);
+    assert(last_x == 153 && last_width == 13);
 
     puts("credit crawl tests: PASS");
     return 0;

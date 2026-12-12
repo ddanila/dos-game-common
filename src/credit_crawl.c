@@ -26,6 +26,16 @@ int dgc_credit_crawl_project_y(const DgcCreditCrawlConfig *config,
     return config->horizon_y + (int)(config->y_focal / depth);
 }
 
+static void draw_run(const DgcCreditCrawlRenderer *renderer, int center_x,
+                     int start, int end, int scale, int y0, int y1,
+                     unsigned char color)
+{
+    int x0 = center_x + scaled_offset(start, scale);
+    int x1 = center_x + scaled_offset(end, scale);
+    if (x1 <= x0) x1 = x0 + 1;
+    renderer->fill_rect(renderer->context, x0, y0, x1 - x0, y1 - y0, color);
+}
+
 static void draw_text(const DgcCreditCrawlConfig *config,
                       const DgcCreditCrawlRenderer *renderer,
                       const char *text, long line_depth,
@@ -65,17 +75,15 @@ static void draw_text(const DgcCreditCrawlConfig *config,
                                                 text[character], row, column);
                 if (lit && run_start < 0) run_start = source_x;
                 if (!lit && run_start >= 0) {
-                    int x0 = center_x + scaled_offset(source_left + run_start,
-                                                       scale);
-                    int x1 = center_x + scaled_offset(source_left + source_x,
-                                                       scale);
-                    if (x1 <= x0) x1 = x0 + 1;
-                    renderer->fill_rect(renderer->context, x0, y0, x1 - x0,
-                                        y1 - y0, color);
+                    draw_run(renderer, center_x, source_left + run_start,
+                             source_left + source_x, scale, y0, y1, color);
                     run_start = -1;
                 }
             }
         }
+        if (run_start >= 0)
+            draw_run(renderer, center_x, source_left + run_start,
+                     source_left + source_x, scale, y0, y1, color);
     }
 }
 
